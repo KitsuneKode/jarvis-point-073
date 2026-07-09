@@ -1,0 +1,68 @@
+{
+  "wake": {
+    "provider": "livekit",
+    "modelPath": "models/livekit/hey_normie.onnx",
+    "threshold": 0.5,
+    "debounceSec": 2.0,
+    "workerScript": "workers/wakeword-livekit.py",
+    "ackEnabled": true,
+    "ackPhrase": "Yeah?"
+  },
+  "stt": {
+    "provider": "faster-whisper",
+    "modelSize": "base",
+    "workerScript": "workers/stt-whisper.py",
+    "maxUtteranceSec": 12,
+    "silenceMs": 900,
+    "sampleRate": 16000
+  },
+  "postprocess": {
+    "enableRules": true,
+    "enableLlmPolish": false,
+    "vocabulary": {
+      "normy": "normie",
+      "hey normy": "hey normie",
+      "norman": "normie"
+    }
+  },
+  "router": {
+    "defaultRoute": "fast",
+    "complexKeywords": [
+      "think hard",
+      "use the big model",
+      "complex",
+      "plan",
+      "research",
+      "debug",
+      "architect",
+      "refactor",
+      "write code",
+      "implement"
+    ],
+    "fastMaxChars": 120
+  },
+  "llm": {
+    "fastProvider": "deepseek",
+    "fastModel": "deepseek-chat",
+    "complexProvider": "openai",
+    "complexModel": "gpt-4.1",
+    "systemPersona": "You are Normie, a calm local desktop voice assistant. Prefer short spoken acknowledgments and put detail in text.",
+    "maxHistoryTurns": 8
+  },
+  "tts": {
+    "provider": "cartesia",
+    "fallbackProvider": "openai",
+    "voiceId": "default",
+    "model": "sonic",
+    "workerScript": "workers/tts-play.py"
+  },
+  "session": {
+    "followUpWindowMs": 6000,
+    "bargeInEnabled": true,
+    "dryRun": false
+  },
+  "metrics": {
+    "enabled": true,
+    "estimateUsdPerTurn": true
+  }
+}

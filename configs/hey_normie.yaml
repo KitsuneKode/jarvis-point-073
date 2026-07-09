@@ -1,0 +1,75 @@
+# Smoke / quick validation config for "hey normie"
+# Scale toward configs/hey_normie.prod.yaml for production quality.
+#
+# Train:
+#   ./scripts/train-hey-normie.sh
+#   # or:
+#   livekit-wakeword setup --config configs/hey_normie.yaml
+#   livekit-wakeword run configs/hey_normie.yaml
+
+model_name: hey_normie
+
+target_phrases:
+  - "hey normie"
+  - "hey normy"
+
+# ============================================================================
+# Data Generation
+# ============================================================================
+
+n_samples: 200
+n_samples_val: 40
+n_background_samples: 80
+n_background_samples_val: 20
+tts_batch_size: 10
+
+custom_negative_phrases:
+  - "normie"
+  - "hey norman"
+  - "hey normal"
+  - "hey mommy"
+  - "a normie"
+  - "hey nor me"
+  - "hey morning"
+  - "hey movie"
+
+# ============================================================================
+# Paths
+# ============================================================================
+
+data_dir: ./data/wakeword
+output_dir: ./output/hey_normie
+
+# ============================================================================
+# Augmentation
+# ============================================================================
+
+augmentation:
+  clip_duration: 2.0
+  batch_size: 8
+  rounds: 2
+  background_paths: [./data/wakeword/backgrounds]
+  rir_paths: [./data/wakeword/rirs]
+
+# ============================================================================
+# Model Architecture
+# ============================================================================
+
+model:
+  model_type: dnn
+  model_size: tiny
+
+# ============================================================================
+# Training
+# ============================================================================
+
+steps: 800
+learning_rate: 0.001
+max_negative_weight: 1000
+target_fp_per_hour: 1.0
+
+batch_n_per_class:
+  positive: 10
+  adversarial_negative: 10
+  ACAV100M_sample: 64
+  background_noise: 10

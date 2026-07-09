@@ -3,6 +3,14 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "harness": "bun run src/cli.ts",
+    "demo": "bash scripts/demo-loop.sh dry",
+    "demo:live": "bash scripts/demo-loop.sh live",
+    "test": "bun test",
+    "train:wake": "bash scripts/train-hey-normie.sh",
+    "eval:wake": "bash scripts/eval-wakeword.sh"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },

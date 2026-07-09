@@ -1,0 +1,58 @@
+# Production-oriented config for "hey normie" (GPU recommended).
+# Use after smoke training validates the pipeline.
+
+model_name: hey_normie
+
+target_phrases:
+  - "hey normie"
+  - "hey normy"
+
+n_samples: 25000
+n_samples_val: 5000
+n_background_samples: 2000
+n_background_samples_val: 500
+tts_batch_size: 50
+
+custom_negative_phrases:
+  - "normie"
+  - "hey norman"
+  - "hey normal"
+  - "hey mommy"
+  - "a normie"
+  - "hey nor me"
+  - "hey morning"
+  - "hey movie"
+  - "hey nobody"
+  - "hey notice"
+
+noise_scales: [0.98]
+noise_scale_ws: [0.98]
+length_scales: [0.75, 1.0, 1.25]
+slerp_weights: [0.2, 0.35, 0.5, 0.65, 0.8]
+
+data_dir: ./data/wakeword
+output_dir: ./output/hey_normie_prod
+
+augmentation:
+  clip_duration: 2.0
+  batch_size: 16
+  rounds: 3
+  background_paths: [./data/wakeword/backgrounds]
+  rir_paths: [./data/wakeword/rirs]
+
+model:
+  model_type: conv_attention
+  model_size: medium
+
+steps: 100000
+learning_rate: 0.0001
+weight_decay: 0.01
+label_smoothing: 0.05
+max_negative_weight: 3000
+target_fp_per_hour: 0.1
+
+batch_n_per_class:
+  positive: 50
+  adversarial_negative: 50
+  ACAV100M_sample: 1024
+  background_noise: 50
