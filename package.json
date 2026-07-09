@@ -3,6 +3,14 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "start": "bun run index.ts listen",
+    "listen": "bun run index.ts listen",
+    "devices": "bun run index.ts devices",
+    "test-mic": "bun run index.ts test-mic",
+    "setup": "bun run index.ts setup",
+    "test": "bun test"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },
