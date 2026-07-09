@@ -1,7 +1,7 @@
 [project]
 name = "jarvis-point-073"
 version = "0.1.0"
-description = "Add your description here"
+description = "Local wake word detector with openWakeWord and LiveKit backends"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
