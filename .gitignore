@@ -32,3 +32,15 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# Wakeword training artifacts
+data/wakeword/
+output/
+*.wav
+!fixtures/**/*.wav
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

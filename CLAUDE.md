@@ -1,8 +1,8 @@
 # Personal Jarvis — Voice AI Assistant
 
-## Status: PARKED
+## Status: ACTIVE — Normie voice harness
 
-**DO NOT start building until Cortex MVP ships and validates the product muscle (Sprint 4+).**
+Local desktop conversation harness is in progress (wakeword → STT → router → dual voice/text). See [README.md](README.md) and `config/harness.json`.
 
 ## Vision
 
@@ -12,16 +12,17 @@ Always-on voice AI assistant for desktop. Wake word detection, voice commands, c
 
 ## Existing Assets
 
-- This repo: basic Bun scaffold
-- `/home/kitsunekode/Projects/agents/conversation-manager/` — has Picovoice Porcupine wake-word detection code (grasshopper/bumblebee keywords)
+- This repo: Bun harness + Python wake/STT/TTS workers
+- LiveKit wakeword training configs: `configs/hey_normie.yaml`
+- `/home/kitsunekode/Projects/agents/conversation-manager/` — Picovoice Porcupine prototypes (legacy)
 
-## Key Tech to Explore (When Unpaused)
+## Stack (current defaults)
 
-- Wake word: Picovoice Porcupine (already prototyped)
-- STT: Whisper / Deepgram
-- TTS: ElevenLabs / OpenAI
-- Context orchestration + long-running agents
-- Desktop UI: GTK or Electron
+- Wake word: LiveKit wakeword (`hey_normie`)
+- STT: local faster-whisper (Deepgram later)
+- Fast LLM: DeepSeek · Complex: OpenAI/Claude
+- TTS: Cartesia (OpenAI TTS fallback)
+- Orchestrator: Bun
 
 ---
 

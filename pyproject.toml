@@ -1,7 +1,7 @@
 [project]
 name = "jarvis-point-073"
 version = "0.1.0"
-description = "Add your description here"
+description = "Normie local voice conversation harness (wakeword + STT + router + dual TTS/text)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -10,4 +10,15 @@ dependencies = [
     "onnxruntime>=1.25.1",
     "openwakeword==0.6.0",
     "sounddevice>=0.5.5",
+    "faster-whisper>=1.1.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "livekit-wakeword[eval,export,train]>=0.2.0",
+    "pyyaml>=6.0",
+    "typer>=0.26.8",
+]
+play = [
+    "soundfile>=0.12.0",
 ]
