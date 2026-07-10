@@ -1,5 +1,11 @@
 # dependencies (bun install)
 node_modules
+.venv
+
+# generated / non-16k fixtures
+testdata/*_raw.wav
+testdata/*.wav
+!testdata/*_16k.wav
 
 # output
 out
