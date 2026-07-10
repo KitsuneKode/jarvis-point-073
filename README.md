@@ -45,6 +45,10 @@ bun run listen --device "USB"
 
 # Use a different wake model
 bun run listen --model hey_jarvis
+
+# Offline score a WAV (no microphone required)
+bun run score-file testdata/hey_livekit_16k.wav
+bun run score-file testdata/hello_world_16k.wav --threshold 0.55
 ```
 
 Press `Ctrl+C` to stop.
@@ -85,8 +89,12 @@ Workers print newline-delimited JSON to stdout. The Bun CLI formats the importan
 ## Tests
 
 ```bash
-bun test
+bun test                 # unit + offline detection integration tests
+bun run test:integration # same suite, explicit name
 ```
+
+Integration tests score bundled `testdata/*.wav` clips against `hey_livekit.onnx`
+so detection can be verified without a microphone.
 
 ## Troubleshooting
 

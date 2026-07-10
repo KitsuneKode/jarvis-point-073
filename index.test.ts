@@ -62,4 +62,9 @@ describe("formatEvent", () => {
     expect(text).toContain("USB Mic");
     expect(text).toContain("(default)");
   });
+
+  test("formats empty device lists", () => {
+    const text = formatEvent({ type: "devices", inputs: [] });
+    expect(text).toContain("none found");
+  });
 });

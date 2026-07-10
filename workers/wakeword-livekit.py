@@ -21,32 +21,39 @@ def emit(event: dict) -> None:
 
 def list_devices() -> None:
     pa = pyaudio.PyAudio()
-    default = pa.get_default_input_device_info()
-    default_index = default["index"] if default else None
+    try:
+        default_index = None
+        try:
+            default = pa.get_default_input_device_info()
+            if default:
+                default_index = default["index"]
+        except Exception:
+            # No default input (common in headless / mic-less environments).
+            default_index = None
 
-    inputs = []
-    for i in range(pa.get_device_count()):
-        info = pa.get_device_info_by_index(i)
-        if info["maxInputChannels"] > 0:
-            inputs.append(
-                {
-                    "id": i,
-                    "name": info["name"],
-                    "max_input_channels": info["maxInputChannels"],
-                    "default_samplerate": info["defaultSampleRate"],
-                    "is_default": i == default_index,
-                }
-            )
+        inputs = []
+        for i in range(pa.get_device_count()):
+            info = pa.get_device_info_by_index(i)
+            if info["maxInputChannels"] > 0:
+                inputs.append(
+                    {
+                        "id": i,
+                        "name": info["name"],
+                        "max_input_channels": info["maxInputChannels"],
+                        "default_samplerate": info["defaultSampleRate"],
+                        "is_default": i == default_index,
+                    }
+                )
 
-    pa.terminate()
-
-    emit(
-        {
-            "type": "devices",
-            "default_input": default_index,
-            "inputs": inputs,
-        }
-    )
+        emit(
+            {
+                "type": "devices",
+                "default_input": default_index,
+                "inputs": inputs,
+            }
+        )
+    finally:
+        pa.terminate()
 
 
 def ensure_input_available(device_index: int | None) -> None:

@@ -8,8 +8,10 @@
     "listen": "bun run index.ts listen",
     "devices": "bun run index.ts devices",
     "test-mic": "bun run index.ts test-mic",
+    "score-file": "bun run index.ts score-file",
     "setup": "bun run index.ts setup",
-    "test": "bun test"
+    "test": "bun test",
+    "test:integration": "bun test index.test.ts wakeword.integration.test.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"

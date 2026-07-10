@@ -266,6 +266,122 @@ def pick_input_device(device: int | str | None) -> int | str | None:
     return None
 
 
+def load_wav_mono_int16(path: str, sample_rate: int) -> np.ndarray:
+    import wave
+
+    with wave.open(path, "rb") as wav:
+        channels = wav.getnchannels()
+        width = wav.getsampwidth()
+        rate = wav.getframerate()
+        frames = wav.readframes(wav.getnframes())
+
+    if width != 2:
+        raise ValueError(f"Expected 16-bit PCM WAV, got sample width {width}")
+
+    audio = np.frombuffer(frames, dtype=np.int16)
+    if channels > 1:
+        audio = audio.reshape(-1, channels)[:, 0]
+
+    if rate != sample_rate:
+        # Lightweight linear resample so offline scoring works without sox/ffmpeg.
+        duration = audio.shape[0] / float(rate)
+        target_len = max(1, int(round(duration * sample_rate)))
+        x_old = np.linspace(0.0, 1.0, num=audio.shape[0], endpoint=False)
+        x_new = np.linspace(0.0, 1.0, num=target_len, endpoint=False)
+        audio = np.interp(x_new, x_old, audio.astype(np.float32)).astype(np.int16)
+
+    return audio
+
+
+def score_audio_file(args: argparse.Namespace) -> None:
+    """Score a WAV file offline (no microphone required)."""
+    if not args.audio_file:
+        raise ValueError("--audio-file is required for file scoring")
+
+    emit(
+        {
+            "type": "boot",
+            "mode": "audio_file",
+            "audio_file": args.audio_file,
+            "sample_rate": args.sample_rate,
+            "chunk": args.chunk,
+            "threshold": args.threshold,
+            "model": args.model,
+            "vad_threshold": args.vad_threshold,
+        }
+    )
+
+    if not args.no_download:
+        download_models_if_possible()
+
+    model = create_model(
+        wake_model=args.model,
+        inference_framework=args.framework,
+        vad_threshold=args.vad_threshold,
+    )
+    model.reset()
+
+    audio = load_wav_mono_int16(args.audio_file, args.sample_rate)
+    keyword = display_keyword(args.model)
+    emit({"type": "ready", "keyword": keyword, "mode": "audio_file"})
+
+    max_scores: dict[str, float] = {}
+    wake_events = 0
+    last_trigger = -1e9
+    chunk = args.chunk
+    # Simulate wall-clock progression for cooldown using chunk duration.
+    chunk_sec = chunk / float(args.sample_rate)
+
+    if len(audio) < chunk:
+        raise ValueError(
+            f"Audio file too short ({len(audio)} samples); need at least {chunk}."
+        )
+
+    for index, start in enumerate(range(0, len(audio) - chunk + 1, chunk)):
+        scores = model.predict(audio[start : start + chunk])
+        now = index * chunk_sec
+
+        if index == 0:
+            emit({"type": "score_keys", "keys": list(scores.keys())})
+
+        for name, raw_score in scores.items():
+            score = float(raw_score)
+            prev = max_scores.get(name, 0.0)
+            if score > prev:
+                max_scores[name] = score
+
+            if args.debug_scores and score >= args.debug_min_score:
+                emit({"type": "score", "keyword": name, "score": score})
+
+            if score >= args.threshold and now - last_trigger >= args.cooldown:
+                last_trigger = now
+                wake_events += 1
+                emit(
+                    {
+                        "type": "wake",
+                        "keyword": name,
+                        "score": score,
+                        "timestamp": now,
+                        "offset_sec": now,
+                    }
+                )
+
+    top_keyword, top_score = max(max_scores.items(), key=lambda item: item[1])
+    emit(
+        {
+            "type": "file_score_result",
+            "audio_file": args.audio_file,
+            "keyword": top_keyword,
+            "max_score": top_score,
+            "max_scores": max_scores,
+            "wake_events": wake_events,
+            "threshold": args.threshold,
+            "detected": top_score >= args.threshold,
+            "duration_sec": len(audio) / float(args.sample_rate),
+        }
+    )
+
+
 def run_wakeword(args: argparse.Namespace) -> None:
     device = resolve_device(args.device)
     ensure_input_available(device)
@@ -460,6 +576,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Do not call openwakeword model downloader.",
     )
 
+    parser.add_argument(
+        "--audio-file",
+        default=None,
+        help="Score a 16-bit PCM WAV offline instead of listening on a microphone.",
+    )
+
     return parser
 
 
@@ -484,6 +606,10 @@ def main() -> None:
                 sample_rate=args.sample_rate,
                 seconds=args.test_seconds,
             )
+            return
+
+        if args.audio_file:
+            score_audio_file(args)
             return
 
         run_wakeword(args)
